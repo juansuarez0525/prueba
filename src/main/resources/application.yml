@@ -1,0 +1,45 @@
+spring:
+  application:
+    name: banco-cordillera-transferencias
+  r2dbc:
+    url: r2dbc:h2:mem:///transferenciasdb;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DATABASE_TO_UPPER=false
+    username: sa
+    password:
+  jackson:
+    default-property-inclusion: non_null
+server:
+  error:
+    include-stacktrace: never
+    include-message: never
+
+sci:
+  base-url: ${SCI_BASE_URL:http://localhost:8089}
+  api-key: ${SCI_API_KEY:dev-sci-key}
+  connect-timeout-ms: 2000
+  read-timeout-ms: 3000
+  outbox:
+    delay-ms: 1200
+    batch-size: 30
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      sciClient:
+        sliding-window-size: 20
+        minimum-number-of-calls: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+  timelimiter:
+    instances:
+      sciClient:
+        timeout-duration: 3s
+        cancel-running-future: true
+  bulkhead:
+    instances:
+      sciClient:
+        max-concurrent-calls: 40
+        max-wait-duration: 0
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
